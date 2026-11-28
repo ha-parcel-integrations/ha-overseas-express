@@ -242,6 +242,30 @@ async def test_untrack_with_an_unloaded_entry_still_untracks(hass):
     assert entry.options[CONF_PARCELS] == []
 
 
+async def test_untrack_with_an_unloaded_entry_forgets_the_contents(hass, hass_storage):
+    entry = await _setup(hass, [ACTIVE_CODE])
+    data = {CONF_TRACKING_CODE: ACTIVE_CODE}
+    await _call(hass, "update_contents", {**data, "contents": "Running shoes"})
+    key = f"{DOMAIN}.contents.{entry.entry_id}"
+    assert hass_storage[key]["data"]["by_code"] == {ACTIVE_CODE: "Running shoes"}
+
+    entry.mock_state(hass, ConfigEntryState.SETUP_RETRY)
+    await _call(hass, "untrack_parcel", data)
+
+    assert entry.options[CONF_PARCELS] == []
+    assert hass_storage[key]["data"]["by_code"] == {}
+
+    entry.mock_state(hass, ConfigEntryState.LOADED)
+    with patch(
+        f"{CLIENT}.async_get_parcel", new=AsyncMock(return_value=active_sample())
+    ):
+        assert await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+    await _call(hass, "track_parcel", data)
+
+    assert _only_contents(entry) is None
+
+
 async def test_the_store_caps_at_200_codes_dropping_the_oldest(hass):
     entry = await _setup(hass, [ACTIVE_CODE])
     store = entry.runtime_data.coordinator.contents_store
