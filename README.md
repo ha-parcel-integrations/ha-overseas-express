@@ -53,6 +53,7 @@ A custom Home Assistant integration that tracks your [Overseas Express](https://
 - A network the carrier's tracking page accepts. Some data-centre networks
   are refused; a home or Croatian connection is fine.
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
 ### Marketplace (recommended)
@@ -68,6 +69,7 @@ Restart Home Assistant if it asks you to.
 ### Manual
 
 Copy `custom_components/overseas_express` into your `config/custom_components/` folder and restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## Configuration
 
